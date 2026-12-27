@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perfectum & Soft Ketchup — Конструктор</title>
+  <style>
+    :root {
+      --bg: #111318;
+      --surface: #1b1f27;
+      --panel: #14171f;
+      --card-bg: #161922;
+      --border: #2e3442;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --c-subj: #3b82f6;
+      --c-verb: #f97316;
+      --c-time: #10b981;
+      --c-place: #a855f7;
+      --c-part: #22c55e;
+      --c-neg: #ef4444;
+      --accent: #bae6fd;
+      --accent-dark: #0f172a;
+      --ketchup: #f97316;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1080px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .mode-btn {
+      background: #232833;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .mode-btn:hover { background: #2d3442; }
+    .mode-btn.active {
+      background: var(--accent);
+      color: var(--accent-dark);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .chip-btn {
+      background: #232833;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+      user-select: none;
+    }
+    .chip-btn:hover { background: #2d3442; }
+    .chip-btn.active {
+      background: #38bdf8;
+      color: #0b1120;
+      border-color: #38bdf8;
+    }
+    .chip-btn.neg-btn.active {
+      background: var(--c-neg);
+      border-color: var(--c-neg);
+      color: #fff;
+    }
+
+    .ketchup-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+    }
+
+    .k-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .k-label { color: #e2e8f0; }
+
+    .k-pill {
+      background: #1e2430;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      padding: 4px 11px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .k-inf-btn {
+      background: #232b3a;
+      border: 1px solid #475569;
+      color: #bae6fd;
+      padding: 4px 11px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+    .k-inf-btn:hover {
+      background: #2d3748;
+      border-color: #38bdf8;
+    }
+    .k-inf-btn .chev {
+      font-size: 10.5px;
+      color: #94a3b8;
+    }
+
+    .k-pill.result {
+      border-color: rgba(34, 197, 94, 0.55);
+      background: rgba(34, 197, 94, 0.12);
+      color: #86efac;
+    }
+    .k-pill.result.wrong-end {
+      border-color: rgba(245, 158, 11, 0.65);
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+    }
+
+    .k-pill .key-letter {
+      color: var(--ketchup);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .k-arrow, .k-sign {
+      color: var(--muted);
+      font-weight: 700;
+      padding: 0 1px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: #1e2430;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .seg-btn:hover { background: rgba(255,255,255,0.06); }
+    .seg-btn.active {
+      background: var(--accent);
+      color: var(--accent-dark);
+    }
+    .seg-btn.forbidden {
+      opacity: 0.45;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25%, 75% { transform: translateX(-4px); }
+      50% { transform: translateX(4px); }
+    }
+    .shake-anim {
+      animation: shake 0.28s ease;
+    }
+
+    .k-warn {
+      display: none;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .k-warn.show { display: block; }
+
+    .k-end-note {
+      display: none;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    .k-end-note.show { display: block; }
+
+    .k-letters-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .k-char {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 5px;
+      background: #1e2430;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      color: #cbd5e1;
+      font-weight: 700;
+      font-size: 12px;
+      transition: 0.2s;
+    }
+    .k-char.hit {
+      background: var(--ketchup);
+      border-color: var(--ketchup);
+      color: #fff;
+    }
+
+    .k-logic {
+      background: #181c26;
+      border: 1px solid #283040;
+      border-left: 3px solid var(--ketchup);
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.48;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .k-logic strong { color: #f8fafc; }
+    .k-logic .kw { color: #94a3b8; }
+    .k-logic .stem-hl {
+      color: #f8fafc;
+      font-weight: 700;
+      background: rgba(255,255,255,0.06);
+      padding: 0 5px;
+      border-radius: 4px;
+    }
+    .k-logic .key-u {
+      color: var(--ketchup);
+      font-weight: 800;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .k-logic .end-t { color: #f87171; font-weight: 800; }
+    .k-logic .end-d { color: #38bdf8; font-weight: 800; }
+    .k-logic .res-part { color: #4ade80; font-weight: 800; }    
+    .k-exc-badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fcd34d;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+
+    .cards-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+      gap: 9px;
+      position: relative;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 11px;
+      min-height: 102px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      position: relative;
+      user-select: none;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .card:hover { transform: translateY(-2px); }
+    .card.dragging { opacity: 0.35; }
+    .card.drag-over { outline: 2px dashed #38bdf8; outline-offset: 2px; }
+
+    .card[data-type="subj"]  { border-color: rgba(59,130,246,0.6);  background: linear-gradient(180deg, rgba(59,130,246,0.14), #161922 70%); }
+    .card[data-type="verb"]  { border-color: rgba(249,115,22,0.6);  background: linear-gradient(180deg, rgba(249,115,22,0.14), #161922 70%); }
+    .card[data-type="time"]  { border-color: rgba(16,185,129,0.6);  background: linear-gradient(180deg, rgba(16,185,129,0.14), #161922 70%); }
+    .card[data-type="place"] { border-color: rgba(168,85,247,0.6);  background: linear-gradient(180deg, rgba(168,85,247,0.14), #161922 70%); }
+    .card[data-type="part"]  { border-color: rgba(34,197,94,0.65);  background: linear-gradient(180deg, rgba(34,197,94,0.16), #161922 70%); }
+    .card[data-type="neg"]   { border-color: rgba(239,68,68,0.65);  background: linear-gradient(180deg, rgba(239,68,68,0.18), #161922 70%); }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .card-role {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+
+    .pos-badge {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .card[data-type="subj"] .pos-badge  { background: var(--c-subj); }
+    .card[data-type="verb"] .pos-badge  { background: var(--c-verb); }
+    .card[data-type="time"] .pos-badge  { background: var(--c-time); }
+    .card[data-type="place"] .pos-badge { background: var(--c-place); }
+    .card[data-type="part"] .pos-badge  { background: var(--c-part); }
+    .card[data-type="neg"] .pos-badge   { background: var(--c-neg); }
+
+    .card-chevron {
+      color: var(--muted);
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+        .card-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .card-del-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #9ca3af;
+      width: 19px;
+      height: 19px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .card-del-btn:hover {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: rgba(239, 68, 68, 0.6);
+      color: #fca5a5;
+    }
+
+    .chip-btn.restore-btn {
+      border-style: dashed;
+      border-color: #475569;
+      color: #bae6fd;
+    }
+    .chip-btn.restore-btn:hover {
+      background: #283344;
+      border-color: #38bdf8;
+    }
+
+
+    .end-pill {
+      background: rgba(168, 85, 247, 0.28);
+      border: 1px solid rgba(192, 132, 252, 0.7);
+      color: #e9d5ff;
+      font-size: 11px;
+      font-weight: 800;
+      min-width: 24px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-main { margin-top: 7px; }
+    .word-nl {
+      font-size: 17.5px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+    .word-ru {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .popover {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(440px, 92vw);
+      background: #1f2430;
+      border: 1px solid #475569;
+      border-radius: 13px;
+      box-shadow: 0 18px 42px rgba(0,0,0,0.88);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      cursor: default;
+    }
+
+    .ketchup-panel .popover {
+      bottom: auto;
+      top: 44px;
+    }
+
+    .pop-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 11px;
+      background: #181c26;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .pop-close {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 14px;
+      cursor: pointer;
+      padding: 0 3px;
+    }
+    .pop-list {
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+    }
+    .pop-item {
+      padding: 5px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid transparent;
+    }
+    .pop-item:hover { background: #2b3242; }
+    .pop-item.selected { background: #2563eb; color: #fff; border-color: #3b82f6; }
+    .pop-item.selected .pop-sub { color: #dbeafe; }
+    .pop-nl { font-size: 13px; font-weight: 700; line-height: 1.2; }
+    .pop-sub { font-size: 11px; color: var(--muted); margin-top: 1px; line-height: 1.15; }
+
+    .result-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 15px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sentence-nl {
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 7px;
+    }
+
+    .translations {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .trans-row {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      font-size: 13.5px;
+    }
+
+    .trans-badge {
+      display: inline-block;
+      width: 82px;
+      text-align: center;
+      flex-shrink: 0;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 0;
+      border-radius: 5px;
+      background: rgba(148, 163, 184, 0.15);
+      color: #cbd5e1;
+    }
+
+    .trans-text-lit { color: var(--muted); }
+    .trans-text-nat { color: #f3f4f6; font-weight: 500; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .action-btn {
+      background: #232833;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .action-btn:hover { background: #2d3442; }
+    .action-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+      font-weight: 700;
+    }
+
+        .error-banner {
+      display: none;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+      padding: 10px 13px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.45;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .error-banner.show { display: flex; }
+    .err-close {
+      background: rgba(239, 68, 68, 0.25);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .err-close:hover { background: rgba(239, 68, 68, 0.4); }
+    .error-banner.warn-note {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fde68a;
+    }
+    .error-banner.warn-note .err-close {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fef3c7;
+    }
+    .pop-item.forbidden-aux {
+      opacity: 0.5;
+      border-color: rgba(239, 68, 68, 0.4);
+      cursor: not-allowed;
+    }
+
+
+    .quiz-panel {
+      margin-top: 6px;
+      background: var(--panel);
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 13px 15px;
+      display: none;
+    }
+    .quiz-panel.open { display: block; }
+    .quiz-target { font-size: 14px; margin-bottom: 9px; }
+    .quiz-slots, .quiz-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      min-height: 40px;
+      padding: 7px;
+      background: var(--surface);
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+    .quiz-word {
+      background: #2b3242;
+      border: 1px solid #475569;
+      color: #fff;
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .quiz-status { font-size: 12.5px; font-weight: 600; margin-top: 6px; }
+
+    .copyright-notice {
+      text-align: right;
+      font-size: 10px;
+      color: rgba(156, 163, 175, 0.35);
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="modes">
+      <button class="mode-btn active" data-mode="normal">Обычный (1-2-3-4-5)</button>
+      <button class="mode-btn" data-mode="inversion">Время на 1-м (3-2-1-4-5)</button>
+      <button class="mode-btn" data-mode="question">Вопрос (2-1-3-4-5?)</button>
+    </div>
+
+    <div class="toggles">
+      <button class="chip-btn active" id="toggle-autospeak">🔈 Озвучка</button>
+      <button class="chip-btn neg-btn" id="toggle-neg">Отрицание (niet / geen)</button>
+      <button class="chip-btn" id="toggle-quiz">Тренировка</button>
+    </div>
+
+    <div class="ketchup-panel" id="ketchup-panel">
+      <div class="k-top-row">
+        <span class="k-label">Сборка причастия (soft ketchup):</span>
+        <button class="k-inf-btn" id="k-inf-btn" title="Выбрать инфинитив глагола">
+          <span id="k-inf-text">betalen</span>
+          <span class="chev">▾</span>
+        </button>
+        <span class="k-arrow">→</span>
+
+        <div class="seg-group" id="pref-group">
+          <button class="seg-btn" id="pref-ge" onclick="setPrefix('ge')">ge-</button>
+          <button class="seg-btn active" id="pref-no" onclick="setPrefix('')">без ge-</button>
+        </div>
+
+        <span class="k-sign">+</span>
+        <span class="k-pill" id="k-stem-pill">betaa<span class="key-letter">l</span></span>
+        <span class="k-sign">+</span>
+
+        <div class="seg-group">
+          <button class="seg-btn" id="end-t" onclick="setEnding('t')">-t</button>
+          <button class="seg-btn active" id="end-d" onclick="setEnding('d')">-d</button>
+        </div>
+
+        <span class="k-sign">=</span>
+        <span class="k-pill result" id="k-result-pill">betaald</span>
+      </div>
+
+      <div class="k-warn" id="k-warn-box"></div>
+      <div class="k-end-note" id="k-end-note"></div>
+
+      <div class="k-letters-row">
+        <span>Глухие (soft ketchup):</span>
+        <span class="k-char" data-k="s">s</span>
+        <span class="k-char" data-k="f">f</span>
+        <span class="k-char" data-k="t">t</span>
+        <span class="k-char" data-k="k">k</span>
+        <span class="k-char" data-k="ch">ch</span>
+        <span class="k-char" data-k="p">p</span>
+      </div>
+
+      <div class="k-logic" id="k-logic-box"></div>
+    </div>
+
+    <div class="cards-row" id="cards-row"></div>
+
+    <div class="result-box">
+      <div style="flex:1; min-width: 260px;">
+        <div class="sentence-nl" id="sentence-nl"></div>
+        <div class="translations">
+          <div class="trans-row">
+            <span class="trans-badge">Дословно</span>
+            <span class="trans-text-lit" id="sentence-lit"></span>
+          </div>
+          <div class="trans-row">
+            <span class="trans-badge">Понятно</span>
+            <span class="trans-text-nat" id="sentence-nat"></span>
+          </div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="action-btn primary" id="speak-btn">🔊 Озвучить (NL)</button>
+        <button class="action-btn" id="random-btn">Случайный набор</button>
+      </div>
+    </div>
+
+    <div class="error-banner" id="error-banner"></div>
+
+    <div class="quiz-panel" id="quiz-panel">
+      <div class="quiz-target" id="quiz-target"></div>
+      <div class="quiz-slots" id="quiz-slots"></div>
+      <div class="quiz-bank" id="quiz-bank"></div>
+      <div class="actions">
+        <button class="action-btn primary" id="quiz-check">Проверить</button>
+        <button class="action-btn" id="quiz-next">Следующая фраза</button>
+      </div>
+      <div class="quiz-status" id="quiz-status"></div>
+    </div>
+
+    <div class="copyright-notice">© 2026 Hystereziss (D. Katrych). All rights reserved.</div>
+  </div>
+
+  <script>
+    const DATA = {
+      subj: [
+        { id: 'ik', nl: 'Ik', ru: 'я', person: '1sg', isJij: false },
+        { id: 'jij', nl: 'Jij', ru: 'ты', person: '2sg', isJij: true },
+        { id: 'hij', nl: 'Hij', ru: 'он', person: '3sg', isJij: false },
+        { id: 'zij', nl: 'Zij', ru: 'она', person: '3sg', isJij: false },
+        { id: 'wij', nl: 'Wij', ru: 'мы', person: 'pl', isJij: false },
+        { id: 'jullie', nl: 'Jullie', ru: 'вы', person: 'pl', isJij: false },
+        { id: 'zij_pl', nl: 'Zij', ru: 'они', person: 'pl', isJij: false }
+      ],
+      aux: [
+        { id: 'hebben', inf: 'hebben', ru: 'иметь', forms: { '1sg': 'heb', '2sg': 'hebt', '2sg_q': 'heb', '3sg': 'heeft', 'pl': 'hebben' } },
+        { id: 'zijn', inf: 'zijn', ru: 'быть', forms: { '1sg': 'ben', '2sg': 'bent', '2sg_q': 'ben', '3sg': 'is', 'pl': 'zijn' } }
+      ],
+      time: [
+        { nl: 'vandaag', ru: 'сегодня' },
+        { nl: 'gisteren', ru: 'вчера' },
+        { nl: 'tot 17.00 uur', ru: 'до 17:00' },
+        { nl: 'vorige week', ru: 'на прошлой неделе' },
+        { nl: 'vanmorgen', ru: 'сегодня утром' }
+      ],
+            place: [
+        { nl: 'thuis', ru: 'дома', noun: false },
+        { nl: 'naar huis', ru: 'домой', noun: false },
+        { nl: 'op kantoor', ru: 'в офисе', noun: false },
+        { nl: 'in Rotterdam', ru: 'в Роттердаме', noun: false },
+        { nl: 'naar Nederland', ru: 'в Нидерланды', noun: false },
+        { nl: 'de factuur', ru: 'счёт', noun: true, ruGen: 'счёта' },
+        { nl: 'koffie', ru: 'кофе', noun: true, ruGen: 'кофе' },
+        { nl: 'een broodje', ru: 'бутерброд', noun: true, ruGen: 'бутерброда' },
+        { nl: 'boodschappen', ru: 'покупки', noun: true, ruGen: 'покупок' },
+        { nl: 'een e-mail', ru: 'письмо', noun: true, ruGen: 'письма' }
+      ],
+
+      neg: [
+        { nl: 'niet', ru: 'не' },
+        { nl: 'geen', ru: 'нет / ни одного' }
+      ],
+      part: [
+        {
+          inf: 'werken', rawStem: 'werk', beforeEn: 'werk', key: 'k', stem: 'werk',
+          unstressedPref: null, prefix: 'ge', ending: 't', correct: 'gewerkt', aux: 'hebben',
+          ruPast: { '1sg': 'работал(а)', '2sg': 'работал(а)', '3sg': 'работал(а)', 'pl': 'работали' }
+        },
+        {
+          inf: 'betalen', rawStem: 'betal', beforeEn: 'betaal', key: 'l', stem: 'betaal',
+          unstressedPref: 'be-', prefix: '', ending: 'd', correct: 'betaald', aux: 'hebben',
+          ruPast: { '1sg': 'оплатил(а)', '2sg': 'оплатил(а)', '3sg': 'оплатил(а)', 'pl': 'оплатили' }
+        },
+        {
+          inf: 'wonen', rawStem: 'won', beforeEn: 'woon', key: 'n', stem: 'woon',
+          unstressedPref: null, prefix: 'ge', ending: 'd', correct: 'gewoond', aux: 'hebben',
+          ruPast: { '1sg': 'жил(а)', '2sg': 'жил(а)', '3sg': 'жил(а)', 'pl': 'жили' }
+        },
+                {
+          inf: 'reizen', rawStem: 'reiz', beforeEn: 'reiz', key: 'z', stem: 'reis',
+          unstressedPref: null, prefix: 'ge', ending: 'd', correct: 'gereisd', aux: 'zijn',
+          altAux: 'hebben',
+          altNote: '💡 <strong>Допустимо с оговоркой:</strong> с <strong>«zijn»</strong> акцент на маршруте и цели поездки (<em>куда поехал</em>), а с <strong>«hebben»</strong> — на самом процессе путешествия без указания направления.',
+          ruPast: { '1sg': 'путешествовал(а)', '2sg': 'путешествовал(а)', '3sg': 'путешествовал(а)', 'pl': 'путешествовали' }
+        },
+        {
+          inf: 'wachten', rawStem: 'wacht', beforeEn: 'wacht', key: 't', stem: 'wacht',
+          unstressedPref: null, prefix: 'ge', ending: 't', correct: 'gewacht', aux: 'hebben',
+          ruPast: { '1sg': 'ждал(а)', '2sg': 'ждал(а)', '3sg': 'ждал(а)', 'pl': 'ждали' }
+        },
+        {
+          inf: 'fietsen', rawStem: 'fiets', beforeEn: 'fiets', key: 's', stem: 'fiets',
+          unstressedPref: null, prefix: 'ge', ending: 't', correct: 'gefietst', aux: 'hebben',
+          altAux: 'zijn',
+          altNote: '💡 <strong>Допустимо с оговоркой:</strong> с <strong>«hebben»</strong> вы говорите о прогулке на велосипеде как о занятии, а с <strong>«zijn»</strong> — о поездке до конкретной точки (например, <em>naar kantoor</em>).',
+          ruPast: { '1sg': 'ехал(а) на велосипеде', '2sg': 'ехал(а) на велосипеде', '3sg': 'ехал(а) на велосипеде', 'pl': 'ехали на велосипеде' }
+        },
+
+        {
+          inf: 'verhuizen', rawStem: 'verhuiz', beforeEn: 'verhuiz', key: 'z', stem: 'verhuis',
+          unstressedPref: 'ver-', prefix: '', ending: 'd', correct: 'verhuisd', aux: 'zijn',
+          ruPast: { '1sg': 'переехал(а)', '2sg': 'переехал(а)', '3sg': 'переехал(а)', 'pl': 'переехали' }
+        },
+        {
+          inf: 'leven', rawStem: 'lev', beforeEn: 'lev', key: 'v', stem: 'leef',
+          unstressedPref: null, prefix: 'ge', ending: 'd', correct: 'geleefd', aux: 'hebben',
+          ruPast: { '1sg': 'жил(а)', '2sg': 'жил(а)', '3sg': 'жил(а)', 'pl': 'жили' }
+        },
+                {
+          inf: 'gaan', isStrong: true, rawStem: 'ga', beforeEn: 'ga', key: '', stem: 'gaa',
+          unstressedPref: null, prefix: 'ge', ending: 'n', correct: 'gegaan', aux: 'zijn',
+          strongNote: 'Сильный глагол движения: удваивает гласную и заканчивается на -n (gegaan). В Perfectum всегда требует «zijn».',
+          ruPast: { '1sg': 'ходил(а) / пошёл(а)', '2sg': 'ходил(а) / пошёл(а)', '3sg': 'ходил(а) / пошла', 'pl': 'ходили / пошли' }
+        },
+        {
+          inf: 'komen', isStrong: true, rawStem: 'kom', beforeEn: 'kom', key: '', stem: 'kome',
+          unstressedPref: null, prefix: 'ge', ending: 'n', correct: 'gekomen', aux: 'zijn',
+          strongNote: 'Сильный глагол движения: основа в причастии получает открытый слог с одной «m» (gekomen) и требует «zijn».',
+          ruPast: { '1sg': 'пришёл(а)', '2sg': 'пришёл(а)', '3sg': 'пришёл / пришла', 'pl': 'пришли' }
+        },
+        {
+          inf: 'doen', isStrong: true, rawStem: 'doe', beforeEn: 'doe', key: '', stem: 'daa',
+          unstressedPref: null, prefix: 'ge', ending: 'n', correct: 'gedaan', aux: 'hebben',
+          strongNote: 'Сильный глагол-исключение: корневая гласная меняется на «aa» + окончание -n (gedaan).',
+          ruPast: { '1sg': 'сделал(а)', '2sg': 'сделал(а)', '3sg': 'сделал(а)', 'pl': 'сделали' }
+        },
+        {
+          inf: 'zien', isStrong: true, rawStem: 'zie', beforeEn: 'zie', key: '', stem: 'zie',
+          unstressedPref: null, prefix: 'ge', ending: 'n', correct: 'gezien', aux: 'hebben',
+          strongNote: 'Сильный глагол: форма причастия совпадает с инфинитивом с приставкой ge- (gezien).',
+          ruPast: { '1sg': 'видел(а)', '2sg': 'видел(а)', '3sg': 'видел(а)', 'pl': 'видели' }
+        },
+        {
+          inf: 'kopen', isStrong: true, rawStem: 'kop', beforeEn: 'koop', key: '', stem: 'koch',
+          unstressedPref: null, prefix: 'ge', ending: 't', correct: 'gekocht', aux: 'hebben',
+          strongNote: 'Неправильный глагол-исключение: меняется весь корень (koop → gekocht).',
+          ruPast: { '1sg': 'купил(а)', '2sg': 'купил(а)', '3sg': 'купил(а)', 'pl': 'купили' }
+        },
+        {
+          inf: 'eten', isStrong: true, rawStem: 'et', beforeEn: 'eet', key: '', stem: 'gete',
+          unstressedPref: null, prefix: 'ge', ending: 'n', correct: 'gegeten', aux: 'hebben',
+          strongNote: 'Сильный глагол-исключение: добавляется лишняя «g» между приставкой и корнем (ge-g-eten).',
+          ruPast: { '1sg': 'ел(а) / поел(а)', '2sg': 'ел(а) / поел(а)', '3sg': 'ел(а) / поел(а)', 'pl': 'ели / поели' }
+        },
+        {
+          inf: 'drinken', isStrong: true, rawStem: 'drink', beforeEn: 'drink', key: '', stem: 'dronke',
+          unstressedPref: null, prefix: 'ge', ending: 'n', correct: 'gedronken', aux: 'hebben',
+          strongNote: 'Сильный глагол: меняется корневая гласная (i → o) и добавляется -en (gedronken).',
+          ruPast: { '1sg': 'пил(а) / выпил(а)', '2sg': 'пил(а) / выпил(а)', '3sg': 'пил(а) / выпил(а)', 'pl': 'пили / выпили' }
+        },
+        {
+          inf: 'schrijven', isStrong: true, rawStem: 'schrijv', beforeEn: 'schrijv', key: '', stem: 'schreve',
+          unstressedPref: null, prefix: 'ge', ending: 'n', correct: 'geschreven', aux: 'hebben',
+          strongNote: 'Сильный глагол: меняется корневая гласная (ij → e), v → v в открытом слоге (geschreven).',
+          ruPast: { '1sg': 'написал(а)', '2sg': 'написал(а)', '3sg': 'написал(а)', 'pl': 'написали' }
+        }
+
+      ]
+    };
+
+    const KETCHUP_KEYS = ['s', 'f', 't', 'k', 'ch', 'p'];
+
+    const ROLE_NAMES = {
+      subj: 'Кто / что',
+      verb: 'Глагол',
+      time: 'Время',
+      place: 'Место / объект',
+      neg: 'Отрицание',
+      part: 'Причастие'
+    };
+
+    const state = {
+      mode: 'normal',
+      useNeg: false,
+            hiddenCards: { time: false, place: false },
+
+      autoSpeak: true,
+      selected: { subj: 0, verb: 0, time: 0, place: 0, neg: 0, part: 0 },
+      ketchup: { prefix: 'ge', ending: 't' },
+      openPopover: null,
+      openInfPopover: false,
+      draggedType: null
+    };
+
+    let nlVoice = null;
+    function loadVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      nlVoice = voices.find(v => v.lang.toLowerCase().includes('nl-nl'))
+             || voices.find(v => v.lang.toLowerCase().startsWith('nl'))
+             || null;
+    }
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function speakText(text) {
+      const clean = (text || '').trim();
+      if (!clean) return;
+      let playedNative = false;
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.resume();
+          const u = new SpeechSynthesisUtterance(clean);
+          u.lang = 'nl-NL';
+          u.rate = 0.92;
+          if (!nlVoice) loadVoices();
+          if (nlVoice) u.voice = nlVoice;
+          window.speechSynthesis.speak(u);
+          if (nlVoice) playedNative = true;
+        }
+      } catch (e) {}
+
+      if (!playedNative) {
+        try {
+          const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=nl&q=${encodeURIComponent(clean)}`;
+          const audio = new Audio(url);
+          audio.play().catch(() => {});
+        } catch (e) {}
+      }
+    }
+
+    function capitalize(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
+
+    function getAuxForm(auxObj, subjObj, isQuestionWithJij) {
+      if (subjObj.person === '2sg' && isQuestionWithJij) return auxObj.forms['2sg_q'];
+      return auxObj.forms[subjObj.person];
+    }
+
+    function getBuiltParticiple() {
+      const p = DATA.part[state.selected.part];
+      let res = `${state.ketchup.prefix}${p.stem}${state.ketchup.ending}`;
+      if (res.endsWith('tt')) res = res.slice(0, -1);
+      if (res.endsWith('dd')) res = res.slice(0, -1);
+      return res;
+    }
+
+    function isEndingCorrect() {
+      const p = DATA.part[state.selected.part];
+      return state.ketchup.ending === p.ending;
+    }
+
+        function getOrder() {
+      let base;
+      if (state.mode === 'normal') base = ['subj', 'verb', 'time', 'place', 'part'];
+      else if (state.mode === 'inversion') base = ['time', 'verb', 'subj', 'place', 'part'];
+      else base = ['verb', 'subj', 'time', 'place', 'part'];
+
+      base = base.filter(type => !state.hiddenCards[type]);
+
+      if (state.useNeg) {
+        const idxPlace = base.indexOf('place');
+        if (idxPlace !== -1) {
+          base.splice(idxPlace, 0, 'neg');
+        } else {
+          const idxPart = base.indexOf('part');
+          base.splice(idxPart, 0, 'neg');
+        }
+      }
+      return base;
+    }
+
+
+    function formatCard(type, idx) {
+      const subj = DATA.subj[state.selected.subj];
+      const aux = DATA.aux[state.selected.verb];
+      const time = DATA.time[state.selected.time];
+      const place = DATA.place[state.selected.place];
+      const neg = DATA.neg[state.selected.neg];
+      const part = DATA.part[state.selected.part];
+      const isQJij = (state.mode === 'question' && subj.isJij);
+
+      if (type === 'subj') return { main: idx === 0 ? capitalize(subj.nl) : subj.nl.toLowerCase(), ru: subj.ru };
+      if (type === 'verb') {
+        const f = getAuxForm(aux, subj, isQJij);
+        return { main: idx === 0 ? capitalize(f) : f, ru: aux.inf };
+      }
+      if (type === 'time') return { main: idx === 0 ? capitalize(time.nl) : time.nl, ru: time.ru };
+      if (type === 'place') return { main: idx === 0 ? capitalize(place.nl) : place.nl, ru: place.ru };
+      if (type === 'neg') return { main: neg.nl, ru: neg.ru };
+      const built = getBuiltParticiple();
+      const baseRu = part.ruPast[subj.person] || part.ruPast['1sg'];
+      const pastRu = isEndingCorrect() ? baseRu : `⚠️ орф. ошибка (надо -${part.ending})`;
+      return { main: built, ru: pastRu };
+    }
+
+    let warnTimer = null;
+    function showKetchupWarn(msg) {
+      const box = document.getElementById('k-warn-box');
+      const grp = document.getElementById('pref-group');
+      box.textContent = msg;
+      box.classList.add('show');
+      grp.classList.remove('shake-anim');
+      void grp.offsetWidth;
+      grp.classList.add('shake-anim');
+      clearTimeout(warnTimer);
+      warnTimer = setTimeout(() => box.classList.remove('show'), 4500);
+    }
+
+    function setPrefix(val) {
+      const p = DATA.part[state.selected.part];
+      if (val === 'ge' && p.unstressedPref) {
+        showKetchupWarn(`⛔ Нельзя добавить «ge-»: инфинитив «${p.inf}» начинается на безударную «${p.unstressedPref}» (be-, ge-, her-, ont-, ver-).`);
+        return;
+      }
+      if (val === '' && !p.unstressedPref) {
+        showKetchupWarn(`⛔ Нельзя убрать «ge-»: инфинитив «${p.inf}» не начинается на безударные be-, ge-, her-, ont-, ver-, поэтому «ge-» обязательна.`);
+        return;
+      }
+      document.getElementById('k-warn-box').classList.remove('show');
+      state.ketchup.prefix = val;
+      if (state.autoSpeak) speakText(getBuiltParticiple());
+      render();
+    }
+
+        function setEnding(val) {
+      const p = DATA.part[state.selected.part];
+      if (p.isStrong) {
+        showKetchupWarn(`⚡ «${p.inf}» — сильный глагол (исключение): он не подчиняется правилу soft ketchup (-t/-d), его форма «${p.correct}» запоминается целиком.`);
+        return;
+      }
+      state.ketchup.ending = val;
+      if (state.autoSpeak) speakText(getBuiltParticiple());
+      render();
+    }
+        function selectVerbItem(idx) {
+      state.selected.part = idx;
+      const p = DATA.part[idx];
+      state.ketchup.prefix = p.prefix;
+      state.ketchup.ending = p.ending;
+      state.selected.verb = p.aux === 'zijn' ? 1 : 0;
+      const warnBox = document.getElementById('k-warn-box');
+      if (warnBox) warnBox.classList.remove('show');
+    }
+
+
+    function renderKetchupPanel() {
+      const p = DATA.part[state.selected.part];
+      const kPanel = document.getElementById('ketchup-panel');
+      document.getElementById('k-inf-text').textContent = p.isStrong ? `${p.inf} ⚡` : p.inf;
+
+      if (p.isStrong) {
+        document.getElementById('k-stem-pill').innerHTML = `${p.stem}`;
+      } else {
+        const kl = p.key.length;
+        const head = p.beforeEn.slice(0, -kl);
+        const keyChar = p.beforeEn.slice(-kl);
+        document.getElementById('k-stem-pill').innerHTML = `${head}<span class="key-letter">${keyChar}</span>`;
+      }
+
+      document.getElementById('k-result-pill').textContent = getBuiltParticiple();
+
+      const prefGeBtn = document.getElementById('pref-ge');
+      const prefNoBtn = document.getElementById('pref-no');
+
+      prefGeBtn.classList.toggle('active', state.ketchup.prefix === 'ge');
+      prefNoBtn.classList.toggle('active', state.ketchup.prefix === '');
+      prefGeBtn.classList.toggle('forbidden', Boolean(p.unstressedPref));
+      prefNoBtn.classList.toggle('forbidden', !p.unstressedPref);
+
+      const endTBtn = document.getElementById('end-t');
+      const endDBtn = document.getElementById('end-d');
+      endTBtn.classList.toggle('active', !p.isStrong && state.ketchup.ending === 't');
+      endDBtn.classList.toggle('active', !p.isStrong && state.ketchup.ending === 'd');
+      endTBtn.classList.toggle('forbidden', Boolean(p.isStrong));
+      endDBtn.classList.toggle('forbidden', Boolean(p.isStrong));
+
+      document.querySelectorAll('.k-char').forEach(el => {
+        el.classList.toggle('hit', !p.isStrong && el.dataset.k === p.key);
+      });
+
+      const step1 = p.unstressedPref
+        ? `<span class="kw">1).</span> Инфинитив начинается на безударную <strong>${p.unstressedPref}</strong> (<em>be-, ge-, her-, ont-, ver-</em>), <span class="kw">значит →</span> <strong>ge- не добавляем</strong>.`
+        : `<span class="kw">1).</span> Инфинитив не начинается на безударные <em>be-, ge-, her-, ont-, ver-</em>, <span class="kw">значит →</span> в начале ставим <strong>ge-</strong>.`;
+
+      if (p.isStrong) {
+        document.getElementById('k-logic-box').innerHTML = `
+          <div><span class="k-exc-badge">⚡ Исключение — сильный глагол (sterk werkwoord)</span></div>
+          <div>${step1}</div>
+          <div><span class="kw">2).</span> ${p.strongNote}</div>
+          <div><span class="kw">3).</span> Причастие совершенного времени: <span class="res-part">${p.correct}</span> (вспомогательный глагол: <strong>${p.aux}</strong>).</div>
+        `;
+      } else {
+        const kl = p.key.length;
+        const isKetchup = KETCHUP_KEYS.includes(p.key);
+        const rawHead = p.rawStem.slice(0, -kl);
+        const rawKey = p.rawStem.slice(-kl);
+
+        const step2 = isKetchup
+          ? `<span class="kw">2).</span> Без <strong>(en)</strong> имеем → <span class="stem-hl">${rawHead}<span class="key-u">${rawKey}</span></span>, видим, что буква <span class="key-u">${p.key}</span> входит в <strong>soft ketchup</strong> <span class="kw">→ значит будет окончание</span> <span class="end-t">-${p.ending}</span>.`
+          : `<span class="kw">2).</span> Без <strong>(en)</strong> имеем → <span class="stem-hl">${rawHead}<span class="key-u">${rawKey}</span></span>, видим, что буква <span class="key-u">${p.key}</span> не входит в <strong>кетчуп</strong> <span class="kw">→ значит будет окончание</span> <span class="end-d">-${p.ending}</span>.`;
+
+        const step3 = `<span class="kw">3).</span> На основе нашего глагола <strong>${p.inf}</strong> выходит причастие совершенного времени <span class="res-part">${p.correct}</span>.`;
+
+        document.getElementById('k-logic-box').innerHTML = `
+          <div><span class="kw">Если</span> инфинитив <strong>«${p.inf}»</strong>, <span class="kw">то:</span></div>
+          <div>${step1}</div>
+          <div>${step2}</div>
+          <div>${step3}</div>
+        `;
+      }
+
+      const oldInfPop = kPanel.querySelector('.popover');
+      if (oldInfPop) oldInfPop.remove();
+      if (state.openInfPopover) {
+        kPanel.appendChild(createInfPopover());
+      }
+    }
+
+    function createInfPopover() {
+      const pop = document.createElement('div');
+      pop.className = 'popover';
+      pop.style.width = 'min(580px, 94vw)';
+      pop.onclick = (e) => e.stopPropagation();
+
+      let html = '';
+      DATA.part.forEach((item, i) => {
+        const sel = state.selected.part === i;
+        const badge = item.isStrong ? ' ⚡' : '';
+        html += `
+          <div class="pop-item ${sel ? 'selected' : ''}" data-i="${i}">
+            <div class="pop-nl">${item.inf} → ${item.correct}${badge}</div>
+            <div class="pop-sub">${item.ruPast['1sg']} (${item.aux})</div>
+          </div>`;
+      });
+
+      pop.innerHTML = `<div class="pop-head"><span>Выбор инфинитива глагола (⚡ — исключение)</span><button class="pop-close">✕</button></div><div class="pop-list">${html}</div>`;
+      pop.querySelector('.pop-close').onclick = () => { state.openInfPopover = false; render(); };
+      pop.querySelectorAll('.pop-item').forEach(el => {
+        el.onclick = () => {
+          const idx = Number(el.dataset.i);
+          selectVerbItem(idx);
+          state.openInfPopover = false;
+          if (state.autoSpeak) speakText(DATA.part[idx].inf);
+          render();
+        };
+      });
+      return pop;
+    }
+
+            function showPersistentError(htmlMsg, shakeCardType, isNote = false) {
+      const banner = document.getElementById('error-banner');
+      if (!banner) return;
+      banner.classList.toggle('warn-note', Boolean(isNote));
+      banner.innerHTML = `<div>${htmlMsg}</div><button class="err-close" title="Закрыть подсказку" onclick="hidePersistentError()">✕</button>`;
+      banner.classList.add('show');
+
+      if (shakeCardType) {
+        const cardEl = document.querySelector(`.card[data-type="${shakeCardType}"]`);
+        if (cardEl) {
+          cardEl.classList.remove('shake-anim');
+          void cardEl.offsetWidth;
+          cardEl.classList.add('shake-anim');
+        }
+      }
+    }
+
+
+    function hidePersistentError() {
+      const banner = document.getElementById('error-banner');
+      if (banner) banner.classList.remove('show');
+    }
+
+    function toggleCardVisibility(type, hide) {
+      state.hiddenCards[type] = hide;
+      if (hide && type === 'time' && state.mode === 'inversion') {
+        state.mode = 'normal';
+      }
+      if (hide && type === 'place' && state.useNeg && DATA.neg[state.selected.neg].nl === 'geen') {
+        state.selected.neg = 0;
+      }
+      if (state.openPopover === type) state.openPopover = null;
+      hidePersistentError();
+      render();
+    }
+
+    function renderRestoreButtons() {
+      const container = document.querySelector('.toggles');
+      container.querySelectorAll('.restore-btn').forEach(el => el.remove());
+
+      ['time', 'place'].forEach(type => {
+        if (state.hiddenCards[type]) {
+          const btn = document.createElement('button');
+          btn.className = 'chip-btn restore-btn';
+          btn.textContent = `+ ${ROLE_NAMES[type]}`;
+          btn.title = `Вернуть карточку «${ROLE_NAMES[type]}»`;
+          btn.onclick = () => toggleCardVisibility(type, false);
+          container.appendChild(btn);
+        }
+      });
+    }
+
+    function render() {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+      document.getElementById('toggle-neg').classList.toggle('active', state.useNeg);
+      document.getElementById('toggle-autospeak').classList.toggle('active', state.autoSpeak);
+
+      renderKetchupPanel();
+
+      renderRestoreButtons();
+
+      const order = getOrder();
+      const row = document.getElementById('cards-row');
+      row.innerHTML = '';
+
+      const nlParts = [];
+      const litParts = [];
+      const part = DATA.part[state.selected.part];
+      const subj = DATA.subj[state.selected.subj];
+      const endOk = isEndingCorrect();
+
+      order.forEach((type, idx) => {
+        const info = formatCard(type, idx);
+        nlParts.push(info.main);
+
+        if (type === 'verb') {
+          litParts.push(DATA.aux[state.selected.verb].ru);
+        } else if (type === 'part') {
+          litParts.push(part.ruPast[subj.person] || part.ruPast['1sg']);
+        } else {
+          litParts.push(info.ru);
+        }
+
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.dataset.type = type;
+        card.draggable = true;
+
+                const delBtnHtml = (type === 'time' || type === 'place')
+          ? `<button class="card-del-btn" data-del="${type}" title="Убрать карточку и упростить фразу">✕</button>`
+          : '';
+
+        const rightBadge = type === 'part'
+          ? `<span class="end-pill">-${state.ketchup.ending}</span>`
+          : `<div class="card-actions-right"><span class="card-chevron">▾</span>${delBtnHtml}</div>`;
+
+
+        card.innerHTML = `
+          <div class="card-top">
+            <div class="card-role">
+              <span class="pos-badge">${idx + 1}</span>
+              <span>${ROLE_NAMES[type]}</span>
+            </div>
+            ${rightBadge}
+          </div>
+          <div class="card-main">
+            <div class="word-nl">${info.main}</div>
+            <div class="word-ru">${info.ru}</div>
+          </div>
+        `;
+                const delBtn = card.querySelector('.card-del-btn');
+        if (delBtn) {
+          delBtn.onclick = (e) => {
+            e.stopPropagation();
+            toggleCardVisibility(type, true);
+          };
+        }
+
+
+        card.onclick = (e) => {
+          if (e.target.closest('.popover')) return;
+          state.openInfPopover = false;
+          const opening = state.openPopover !== type;
+          state.openPopover = opening ? type : null;
+          if (opening && state.autoSpeak) speakText(info.main);
+          render();
+        };
+
+        card.ondragstart = () => { state.draggedType = type; card.classList.add('dragging'); };
+        card.ondragend = () => { card.classList.remove('dragging'); };
+        card.ondragover = (e) => { e.preventDefault(); card.classList.add('drag-over'); };
+        card.ondragleave = () => { card.classList.remove('drag-over'); };
+        card.ondrop = (e) => {
+          e.preventDefault();
+          handleDrop(state.draggedType, type);
+        };
+
+        row.appendChild(card);
+      });
+
+      if (state.openPopover) {
+        row.appendChild(createPopover(state.openPopover));
+      }
+
+      const punct = state.mode === 'question' ? '?' : '.';
+      const errSuffix = endOk ? '' : ` [⚠️ ошибка: надо -${part.ending} → ${part.correct}]`;
+      document.getElementById('sentence-nl').textContent = nlParts.join(' ') + punct;
+      document.getElementById('sentence-lit').textContent = capitalize(litParts.join(' ')) + punct + errSuffix;
+
+      const time = DATA.time[state.selected.time];
+      const place = DATA.place[state.selected.place];
+      const neg = DATA.neg[state.selected.neg];
+      const pastVerb = part.ruPast[subj.person] || part.ruPast['1sg'];
+
+            const timeRu = state.hiddenCards.time ? '' : time.ru;
+      const placeRu = state.hiddenCards.place ? '' : place.ru;
+
+      let partsRu = [];
+      if (!state.useNeg) {
+        partsRu = state.mode === 'inversion'
+          ? [timeRu, subj.ru, pastVerb, placeRu]
+          : [subj.ru, timeRu, pastVerb, placeRu];
+      } else if (neg.nl === 'geen' && !state.hiddenCards.place) {
+        const objGen = place.ruGen || place.ru;
+        partsRu = [subj.ru, timeRu, 'не', pastVerb, 'никакого', objGen];
+      } else {
+        partsRu = state.mode === 'inversion'
+          ? [timeRu, subj.ru, 'не', pastVerb, placeRu]
+          : [subj.ru, timeRu, 'не', pastVerb, placeRu];
+      }
+      const natText = partsRu.filter(Boolean).join(' ') + punct;
+      document.getElementById('sentence-nat').textContent = capitalize(natText) + errSuffix;
+
+    }
+
+        function handleDrop(fromType, toType) {
+      if (!fromType || fromType === toType) return;
+      const order = getOrder();
+      const targetPos = order.indexOf(toType);
+
+      if (fromType === 'verb' && targetPos === 0) {
+        state.placeFirst = false; state.swapTimePlace = false;
+        hidePersistentError(); state.mode = 'question'; render(); return;
+      }
+      if (fromType === 'time' && targetPos === 0) {
+        state.placeFirst = false; state.swapTimePlace = false;
+        hidePersistentError(); state.mode = 'inversion'; render(); return;
+      }
+      if (fromType === 'subj' && targetPos === 0) {
+        state.placeFirst = false; state.swapTimePlace = false;
+        hidePersistentError(); state.mode = 'normal'; render(); return;
+      }
+
+      if (fromType === 'place' && targetPos === 0) {
+        state.placeFirst = true;
+        state.swapTimePlace = false;
+        state.mode = 'inversion';
+        render();
+        showPersistentError(
+          '💡 <strong>Допустимо, но с акцентным оттенком (инверсия):</strong> вынести место или объект на 1-е место можно, если хотите сделать на нём логическое ударение (<em>«Именно счёт я оплатил…»</em>). В нейтральной речи лучше начать с <strong>Кто</strong> или <strong>Время</strong>.',
+          null,
+          true
+        );
+        return;
+      }
+
+      if ((fromType === 'place' && toType === 'time') || (fromType === 'time' && toType === 'place')) {
+        state.placeFirst = false;
+        state.swapTimePlace = !state.swapTimePlace;
+        render();
+        if (state.swapTimePlace) {
+          showPersistentError(
+            '💡 <strong>Разговорный / нежелательный порядок:</strong> в стандартном нидерландском действует правило <strong>Time → Manner → Place</strong> (сначала <em>Время</em>, потом <em>Место</em>). Поставить место перед временем допустимо только в разговорной речи или при особом выделении.',
+            null,
+            true
+          );
+        } else {
+          hidePersistentError();
+        }
+        return;
+      }
+
+      const reasons = {
+        part: '⛔ <strong>Категорически нельзя:</strong> причастие в Perfectum всегда замыкает предложение и стоит <strong>строго в самом конце</strong>.',
+        verb: '⛔ <strong>Категорически нельзя:</strong> спрягаемый глагол (<em>hebben / zijn</em>) в нидерландском стоит только на <strong>2-м месте</strong> (или на 1-м в вопросе).',
+        neg: '⛔ <strong>Категорически нельзя:</strong> отрицание (<em>niet / geen</em>) не ставится в начало предложения или после причастия.',
+        place: '⛔ <strong>Нельзя поставить сюда:</strong> место или объект можно вынести только на <strong>1-е место</strong> (для акцента) или оставить перед причастием.',
+        subj: '⛔ <strong>Категорически нельзя:</strong> подлежащее (<em>Кто / что</em>) стоит только на <strong>1-м месте</strong> или сразу после глагола на <strong>3-м месте</strong>.',
+        time: '⛔ <strong>Категорически нельзя:</strong> время можно поставить только на <strong>1-е место</strong> или после глагола (перед местом).'
+      };
+
+      const msg = reasons[fromType] || '⛔ Недопустимый порядок слов в нидерландском Perfectum.';
+      showPersistentError(msg, fromType, false);
+    }
+
+    function createPopover(type) {
+      const pop = document.createElement('div');
+      pop.className = 'popover';
+      if (type === 'part') pop.style.width = 'min(580px, 94vw)';
+      pop.onclick = (e) => e.stopPropagation();
+
+      const listKey = type === 'verb' ? 'aux' : type;
+      const items = DATA[listKey];
+      const currentPart = DATA.part[state.selected.part];
+
+      let html = '';
+      items.forEach((item, i) => {
+        const sel = state.selected[type] === i;
+        let title = item.nl || item.inf;
+        let sub = item.ru || '';
+        let isForbiddenAux = false;
+
+        if (type === 'part') {
+          const badge = item.isStrong ? ' ⚡' : '';
+          title = `${item.correct} (${item.inf})${badge}`;
+          sub = item.ruPast['1sg'];
+        } else if (type === 'verb') {
+          isForbiddenAux = item.id !== currentPart.aux && item.id !== currentPart.altAux;
+          if (isForbiddenAux) sub += ' — недоступно для этого глагола';
+          else if (item.id === currentPart.altAux) sub += ' — допустимо (другой оттенок)';
+        }
+
+        html += `<div class="pop-item ${sel ? 'selected' : ''} ${isForbiddenAux ? 'forbidden-aux' : ''}" data-i="${i}"><div class="pop-nl">${title}</div><div class="pop-sub">${sub}</div></div>`;
+      });
+
+      pop.innerHTML = `<div class="pop-head"><span>Выбор: ${ROLE_NAMES[type]}</span><button class="pop-close">✕</button></div><div class="pop-list">${html}</div>`;
+      pop.querySelector('.pop-close').onclick = () => { state.openPopover = null; render(); };
+      pop.querySelectorAll('.pop-item').forEach(el => {
+        el.onclick = () => {
+          const idx = Number(el.dataset.i);
+          if (type === 'verb') {
+            const chosenAux = DATA.aux[idx];
+            if (chosenAux.id === currentPart.altAux) {
+              state.selected[type] = idx;
+              state.openPopover = null;
+              if (state.autoSpeak) speakText(formatCard(type, 1).main);
+              render();
+              showPersistentError(currentPart.altNote, null, true);
+              return;
+            }
+            if (chosenAux.id !== currentPart.aux) {
+              state.openPopover = null;
+              render();
+              const ruleText = currentPart.aux === 'hebben'
+                ? `⛔ Нельзя выбрать «zijn»: глагол <strong>«${currentPart.inf}»</strong> обозначает действие без смены состояния или направления движения, поэтому в Perfectum он используется только с <strong>«hebben»</strong>.`
+                : `⛔ Нельзя выбрать «hebben»: глагол <strong>«${currentPart.inf}»</strong> обозначает движение в направлении или смену состояния, поэтому в Perfectum он требует <strong>«zijn»</strong>.`;
+              showPersistentError(ruleText, 'verb', false);
+              return;
+            }
+          }
+
+          hidePersistentError();
+          if (type === 'part') {
+            selectVerbItem(idx);
+          } else {
+            state.selected[type] = idx;
+          }
+          state.openPopover = null;
+          if (state.autoSpeak) speakText(formatCard(type, 1).main);
+          render();
+        };
+      });
+      return pop;
+    }
+
+    document.getElementById('k-inf-btn').onclick = (e) => {
+      e.stopPropagation();
+      state.openPopover = null;
+      state.openInfPopover = !state.openInfPopover;
+      if (state.openInfPopover && state.autoSpeak) {
+        speakText(DATA.part[state.selected.part].inf);
+      }
+      render();
+    };
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.card') && !e.target.closest('.popover') && !e.target.closest('#k-inf-btn')) {
+        if (state.openPopover || state.openInfPopover) {
+          state.openPopover = null;
+          state.openInfPopover = false;
+          render();
+        }
+      }
+    });
+
+    document.querySelectorAll('.mode-btn').forEach(b => {
+      b.onclick = () => {
+        state.mode = b.dataset.mode;
+        state.placeFirst = false;
+        state.swapTimePlace = false;
+        hidePersistentError();
+        state.openPopover = null;
+        state.openInfPopover = false;
+        render();
+      };
+    });
+
+
+    document.getElementById('toggle-autospeak').onclick = () => { state.autoSpeak = !state.autoSpeak; render(); };
+    document.getElementById('toggle-neg').onclick = () => { state.useNeg = !state.useNeg; render(); };
+    document.getElementById('speak-btn').onclick = () => speakText(document.getElementById('sentence-nl').textContent);
+
+    document.getElementById('random-btn').onclick = () => {
+      state.selected.subj = Math.floor(Math.random() * DATA.subj.length);
+      state.selected.time = Math.floor(Math.random() * DATA.time.length);
+      state.selected.place = Math.floor(Math.random() * DATA.place.length);
+      selectVerbItem(Math.floor(Math.random() * DATA.part.length));
+      render();
+    };
+
+    let quizAnswer = [], quizChosen = [], quizPool = [];
+    function startQuiz() {
+      state.selected.subj = Math.floor(Math.random() * DATA.subj.length);
+      state.selected.time = Math.floor(Math.random() * DATA.time.length);
+      state.selected.place = Math.floor(Math.random() * DATA.place.length);
+      selectVerbItem(Math.floor(Math.random() * DATA.part.length));
+      render();
+
+      const order = getOrder();
+      quizAnswer = order.map((t, idx) => formatCard(t, idx).main);
+      quizPool = [...quizAnswer].sort(() => Math.random() - 0.5);
+      quizChosen = [];
+
+      document.getElementById('quiz-target').innerHTML = `Собери фразу в Perfectum: <em>«${document.getElementById('sentence-nat').textContent}»</em>`;
+      document.getElementById('quiz-status').textContent = '';
+      renderQuiz();
+    }
+
+    function renderQuiz() {
+      const sEl = document.getElementById('quiz-slots');
+      const bEl = document.getElementById('quiz-bank');
+      sEl.innerHTML = ''; bEl.innerHTML = '';
+
+      quizChosen.forEach((w, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-word';
+        btn.textContent = `${i + 1}. ${w}`;
+        btn.onclick = () => { quizPool.push(w); quizChosen.splice(i, 1); renderQuiz(); };
+        sEl.appendChild(btn);
+      });
+
+      quizPool.forEach((w, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-word';
+        btn.textContent = w;
+        btn.onclick = () => {
+          if (state.autoSpeak) speakText(w);
+          quizChosen.push(w); quizPool.splice(i, 1); renderQuiz();
+        };
+        bEl.appendChild(btn);
+      });
+    }
+
+    document.getElementById('toggle-quiz').onclick = (e) => {
+      const panel = document.getElementById('quiz-panel');
+      panel.classList.toggle('open');
+      e.target.classList.toggle('active');
+      if (panel.classList.contains('open')) {
+        startQuiz();
+        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    };
+
+    document.getElementById('quiz-check').onclick = () => {
+      const st = document.getElementById('quiz-status');
+      if (quizChosen.join(' ') === quizAnswer.join(' ')) {
+        st.style.color = '#4ade80';
+        st.textContent = '✅ Верно! Вспомогательный глагол на 2-м месте, причастие в конце.';
+        if (state.autoSpeak) speakText(quizChosen.join(' '));
+      } else {
+        st.style.color = '#f87171';
+        st.textContent = '❌ Проверь порядок: Кто → hebben/zijn → Когда → Где → Причастие.';
+      }
+    };
+
+    document.getElementById('quiz-next').onclick = startQuiz;
+
+    state.selected.subj = 0;
+    state.selected.time = 1;
+    state.selected.place = 4;
+    selectVerbItem(1);
+    render();
+  </script>
+</body>
+</html>
